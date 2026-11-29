@@ -94,7 +94,9 @@ details.card{padding:4px 20px}
 .bstreak div{display:grid}.bstreak b{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .spk{position:absolute;width:22px;height:28px;fill:var(--accent)}.spk.s1{top:12px;left:20px}.spk.s2{bottom:10px;right:20px}
 .blevel{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:92px}
-.blevel>div:first-child{display:grid}.blevel b{font-size:17px;font-weight:700;line-height:1.25}
+.blevel>div:first-child{display:grid}.lvlink{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;margin-top:4px;min-height:24px}
+.ladder li{align-items:center!important}.lvn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--surface2);color:var(--muted)}
+.lv-done .lvn{background:var(--accentbg);color:var(--accent)}.lv-now .lvn{background:var(--accent);color:var(--onaccent)}.lv-lock b{color:var(--muted)}.ladder .bar{max-width:220px}.blevel b{font-size:17px;font-weight:700;line-height:1.25}
 .xpw{display:grid;gap:4px;justify-items:end}.xpw .xpbar{width:110px}
 .meter{margin:0;padding:9px 0;border-top:1px solid var(--line)}.meter:first-child{border-top:0;padding-top:0}
 .meter .row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
@@ -199,7 +201,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const DAYS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const DAYFULL=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-const TITLES=['Mahasiswa rebahan','Mulai gerak','Mulai konsisten','Pejuang deadline','Mahasiswa disiplin','Sultan produktif','Legenda kampus'];
+const TITLES=['Mahasiswa rebahan','Mulai gerak','Mulai konsisten','Pejuang deadline','Anti mager','Mahasiswa disiplin','Mesin produktif','Sultan produktif','Master disiplin','Legenda kampus'];
+const MAXLV=TITLES.length,XPLV=200;
+let showLevels=false;
 const HABITS=[['bangun','Bangun tepat waktu'],['olahraga','Gerak atau olahraga 15 menit'],['layar','Stop layar 30 menit sebelum tidur']];
 const CATS=['Makan','Transport','Kuota','Nongkrong','Kuliah','Lainnya'];
 const TITLE={dashboard:'Hari ini',tugas:'Tugas',belajar:'Belajar',trading:'Jurnal trading',keuangan:'Uang',jadwal:'Jadwal'};
@@ -252,7 +256,14 @@ function toast(msg,undo){
  swapify(el);clearTimeout(toast.t);toast.t=setTimeout(()=>{el.innerHTML=''},undo?6000:2600);
 }
 function snap(){undoBuf=JSON.stringify(S)}
-const level=()=>Math.floor(S.xp/200)+1;
+const level=()=>Math.min(MAXLV,Math.floor(S.xp/XPLV)+1);
+const lvProg=()=>level()>=MAXLV?XPLV:S.xp%XPLV;
+function levelLadder(){
+ const lv=level();
+ return '<section class="card" id="ladder" style="margin-top:12px"><div class="bhead2"><h3>Semua level</h3><span class="pill">'+lv+' dari '+MAXLV+'</span></div><ul class="list ladder">'+TITLES.map((nm,i)=>{const n=i+1,need=i*XPLV,st=n<lv?'done':n===lv?'now':'lock';
+  const right=st==='done'?'<span class="tag sky">Tercapai</span>':st==='now'?'<span class="tag amb">Sekarang</span>':'<span class="muted small">'+(need-S.xp).toLocaleString('id-ID')+' XP lagi</span>';
+  return '<li class="lv-'+st+'"><span class="lvn">'+n+'</span><div class="grow"><b>'+nm+'</b><div class="muted small">'+need.toLocaleString('id-ID')+' XP</div>'+(st==='now'&&n<MAXLV?'<div class="bar"><i style="width:'+(lvProg()/XPLV*100)+'%"></i></div>':'')+'</div>'+right+'</li>'}).join('')+'</ul></section>';
+}
 function streak(){let t=T(),n=0;if(!(S.log[t]>0))t=addDays(t,-1);while(S.log[t]>0){n++;t=addDays(t,-1)}return n}
 const studyOn=d=>Object.values(S.study[d]||{}).reduce((a,b)=>a+b,0);
 function sleepDur(e){let b=toMin(e.bed),w=toMin(e.wake);if(w<=b)w+=1440;return w-b}
@@ -271,13 +282,14 @@ function score(){
  return {total:pt+pb+ps+pk,pt,pb,ps,pk};
 }
 function renderHeader(){
- const lv=level(),inLv=S.xp%200,st=streak();
+ const lv=level(),inLv=lvProg(),st=streak();
  document.getElementById('lvl').innerHTML=
-  '<div><div class="k">Level '+lv+'</div><div class="v">'+esc(TITLES[Math.min(lv-1,TITLES.length-1)])+'</div><div class="xpbar"><i style="width:'+(inLv/2)+'%"></i></div></div>'+
+  '<div><div class="k">Level '+lv+' dari '+MAXLV+'</div><div class="v">'+esc(TITLES[lv-1])+'</div><div class="xpbar"><i style="width:'+(inLv/XPLV*100)+'%"></i></div></div>'+
   '<div><div class="k">Streak</div><div class="v">'+st+' hari</div></div>';
  const now=new Date(),h=now.getHours()+now.getMinutes()/60;
  let b='';
  ensure();
+ if(away)b+='<div class="banner night"><span>Kamu tadi keluar dari web ini selama '+awayTxt(away.sec)+' saat sesi fokus. Tadi ngapain?</span><div class="row"><button class="g" data-act="away-ok">Tetap belajar</button><button class="g" data-act="away-kabur">Buka yang lain</button></div></div>';
  if(warnMsg)b+='<div class="banner night"><span>'+esc(warnMsg)+'</span><button class="g" style="color:#fff;border-color:#fff" data-act="warn-ok">Oke</button></div>';
  if(S.satpam.notice.length)b+='<div class="banner night"><span><b>Satpam mencatat pelanggaran:</b><br>'+S.satpam.notice.map(esc).join('<br>')+'</span><button class="g" style="color:#fff;border-color:#fff" data-act="notice-ok">Oke, paham</button></div>';
  b+=authBanner();
@@ -326,7 +338,7 @@ function vDash(){
   '<div class="card"><h3>Review malam</h3><form data-form="review"><textarea name="txt" aria-label="Review malam" placeholder="Hari ini aku belajar apa? Besok mau memperbaiki apa?">'+esc(S.review[t]||'')+'</textarea><button style="margin-top:10px">Simpan</button></form></div>'+
   reportCard()+
   '</div>'+
-  '<details class="card" style="margin-top:16px"><summary>Atur target</summary><form class="setlist" data-form="settings" style="padding-bottom:14px"><label class="srow"><span>Target belajar per hari</span><span class="ig sm"><input type="number" inputmode="numeric" name="st" min="15" step="5" value="'+S.settings.studyTarget+'"><span>menit</span></span></label><label class="srow"><span>Jam tidur</span><input class="sm" type="time" name="bt" value="'+esc(S.settings.bedTime)+'"></label><label class="srow"><span>Batas jajan per minggu</span><span class="ig sm"><span>Rp</span><input type="number" inputmode="numeric" name="wl" min="0" step="1000" value="'+S.settings.weekLimit+'" style="width:96px"></span></label><label class="srow"><span>Denda Rp5.000 ke tabungan kalau skor di bawah 50</span><span class="switch"><input type="checkbox" role="switch" name="denda"'+(S.settings.denda?' checked':'')+'><i></i></span></label><button style="width:100%;margin-top:6px">Simpan</button></form>'+accountRow()+'</details>';
+  '<details class="card" style="margin-top:16px"><summary>Atur target</summary><form class="setlist" data-form="settings" style="padding-bottom:14px"><label class="srow"><span>Target belajar per hari</span><span class="ig sm"><input type="number" inputmode="numeric" name="st" min="15" step="5" value="'+S.settings.studyTarget+'"><span>menit</span></span></label><label class="srow"><span>Jam tidur</span><input class="sm" type="time" name="bt" value="'+esc(S.settings.bedTime)+'"></label><label class="srow"><span>Batas jajan per minggu</span><span class="ig sm"><span>Rp</span><input type="number" inputmode="numeric" name="wl" min="0" step="1000" value="'+S.settings.weekLimit+'" style="width:96px"></span></label><label class="srow"><span>Satpam bertanya kalau aku keluar saat fokus</span><span class="switch"><input type="checkbox" role="switch" name="guard"'+(S.settings.guard!==false?' checked':'')+'><i></i></span></label><label class="srow"><span>Denda Rp5.000 ke tabungan kalau skor di bawah 50</span><span class="switch"><input type="checkbox" role="switch" name="denda"'+(S.settings.denda?' checked':'')+'><i></i></span></label><button style="width:100%;margin-top:6px">Simpan</button></form>'+accountRow()+'</details>';
 }
 function avgSleep(){const t=T(),e=S.sleep.filter(x=>diffDays(t,x.date)>=0&&diffDays(t,x.date)<7);if(!e.length)return '–';const m=e.reduce((a,b)=>a+sleepDur(b),0)/e.length;return Math.floor(m/60)+' jam '+pad(Math.round(m%60))+' menit'}
 function vTasks(){
@@ -344,7 +356,7 @@ function vStudy(){
  const t=T(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),vals=days.map(studyOn),mx=Math.max(S.settings.studyTarget,...vals);
  const rd=S.roadmap.filter(x=>x.d).length;
  return '<div class="grid"><div class="card" style="text-align:center"><div style="max-width:340px;margin:0 auto">'+seg('ptopic',[['Kuliah','Kuliah'],['Trading','Trading'],['Coding','Coding']],P.topic)+'</div>'+
- '<div class="muted" id="pmode" style="margin-top:16px"></div><div class="timer" id="ptime">25:00</div><div class="row" style="justify-content:center"><button data-act="pomo-start" id="pbtn">Mulai</button><button class="g" data-act="pomo-reset">Ulang</button></div><p class="small" style="color:var(--red);margin:0">Pindah tab lebih dari 1 menit, sesi gagal.'+((S.satpam.kabur[t]||0)?' Hari ini kamu sudah kabur '+S.satpam.kabur[t]+' kali.':'')+'</p></div>'+
+ '<div class="muted" id="pmode" style="margin-top:16px"></div><div class="timer" id="ptime">25:00</div><div class="row" style="justify-content:center"><button data-act="pomo-start" id="pbtn">Mulai</button><button class="g" data-act="pomo-reset">Ulang</button></div>'+((S.satpam.kabur[t]||0)?'<p class="small" style="color:var(--red);margin:0">Hari ini kamu sudah kabur '+S.satpam.kabur[t]+' kali.</p>':'')+'</div>'+
  '<div class="card"><h3>Menit belajar 7 hari</h3><div class="chart">'+days.map((d,i)=>'<div class="r"><span class="muted">'+DAYS[new Date(d+'T00:00').getDay()]+'</span><div class="bar'+(d===t?' p':'')+'"><i style="width:'+(vals[i]/mx*100)+'%"></i></div><span>'+vals[i]+'</span></div>').join('')+'</div></div></div>'+
  '<div class="card" style="margin-top:16px"><h3>Roadmap belajar ('+rd+'/'+S.roadmap.length+')</h3>'+(S.roadmap.length?'<ul class="list">'+S.roadmap.map((x,i)=>'<li><button class="chk'+(x.d?' on':'')+'" data-act="road" data-i="'+i+'" aria-label="Materi selesai">'+(x.d?'✓':'')+'</button><span class="grow'+(x.d?' muted':'')+'">'+esc(x.t)+'</span><button class="x" data-act="road-del" data-i="'+i+'" aria-label="Hapus materi">✕</button></li>').join('')+'</ul>':'<p class="muted">Roadmap masih kosong.</p>')+'<form class="row" data-form="road-add" style="margin-top:12px"><input name="t" required placeholder="Tambah materi, misal: Belajar Fibonacci atau Belajar React" style="flex:1;min-width:200px" aria-label="Materi baru"><button class="g">Tambah</button></form></div>';
 }
@@ -427,14 +439,13 @@ function reportCard(){
  (fsum?'<div class="banner sample" style="margin-top:12px"><span>Denda belum dibayar: <b>'+rp(fsum)+'</b></span><button data-act="pay-fine">Bayar ke tabungan</button></div>':'')+
  '<details style="margin-top:12px"><summary class="small muted">Rapor 7 hari</summary><div class="chart" style="margin-top:8px">'+days.map(d=>{const r=verdict(d),has=d===t||sp.scores[d]!==undefined;return '<div class="r" style="grid-template-columns:42px minmax(0,1fr) 70px"><span class="muted">'+DAYS[new Date(d+'T00:00').getDay()]+'</span><div class="bar'+(r.pass?'':' p')+'"><i style="width:'+(has?r.sc:0)+'%"></i></div><span>'+(has?r.sc+' '+(r.pass?'✓':'✗'):'–')+'</span></div>'}).join('')+'</div></details></div>';
 }
+let away=null;
+const awayTxt=s=>s<60?s+' detik':Math.round(s/60)+' menit';
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){if(P.end&&P.mode==='fokus')leftAt=Date.now();return}
+ if(document.hidden){if(P.end&&P.mode==='fokus'&&S.settings.guard!==false)leftAt=Date.now();return}
  if(leftAt===null)return;
- const sec=Math.round((Date.now()-leftAt)/1000);leftAt=null;if(sec<3)return;
- const t=T();ensure();S.satpam.kabur[t]=(S.satpam.kabur[t]||0)+1;
- if(sec>60&&P.mode==='fokus'){P.end=null;P.left=P.len*60;warnMsg='Sesi fokus GAGAL. Kamu kabur '+Math.round(sec/60)+' menit ke tab lain, jadi menitnya tidak dicatat. Mulai lagi dan tahan godaannya.'}
- else warnMsg='Satpam melihatmu kabur '+sec+' detik ke tab lain. Kembali fokus! Lebih dari 1 menit, sesi dianggap gagal.';
- save();render();
+ const sec=Math.round((Date.now()-leftAt)/1000);leftAt=null;if(sec<5)return;
+ away={sec};warnMsg='';rhBlur();
 });
 const keyNow=()=>T();
 const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
@@ -489,14 +500,14 @@ function rings(a,b,c){
 const sparkle=cls=>'<svg viewBox="0 0 26 32" class="spk '+cls+'" aria-hidden="true"><path d="M13 0C13.3 11.6 16.6 15.65 26 16C16.6 16.35 13.3 20.4 13 32C12.7 20.4 9.4 16.35 0 16C9.4 15.65 12.7 11.6 13 0Z"/></svg>';
 function bento(t,sc,sl,next){
  const lc=lineChart(),days=[...Array(7)].map((_,i)=>addDays(t,i-6)),mins=days.map(studyOn),mx=Math.max(1,...mins);
- const lv=level(),inLv=S.xp%200,st=streak();
+ const lv=level(),inLv=lvProg(),st=streak();
  return '<section class="bhero"><div class="bcopy"><span class="pill">Skor hari ini</span><div class="big">'+sc.total+'<small>/100</small></div>'+
   (next?'<p class="muted">Berikutnya <b>'+esc(next.time)+'</b> '+esc(next.act)+'</p>':'<p class="muted">Tidak ada kegiatan lagi hari ini</p>')+'<a class="pill link" href="#jadwal">Lihat jadwal</a></div>'+
   '<div class="bchart"><div class="bhead"><span class="bnum">'+lc.avg+'</span><span class="pill">Rata-rata 7 hari</span></div>'+lc.svg+'</div></section>'+
   '<div class="bgrid"><section class="card bbars"><div class="bhead2"><h3>Belajar</h3><span class="pill">Menit, 7 hari</span></div><div class="bars" role="list">'+days.map((d,i)=>'<div role="listitem" aria-label="'+DAYFULL[new Date(d+'T00:00').getDay()]+': '+mins[i]+' menit"><span class="bv">'+(mins[i]||'')+'</span><i class="'+(d===t?'hi':'')+'" style="height:'+Math.max(6,Math.round(mins[i]/mx*130))+'px"></i><span class="bl">'+DAYS[new Date(d+'T00:00').getDay()]+'</span></div>').join('')+'</div></section>'+
   '<div class="bstack"><section class="card bring">'+rings(sc.pt/25,studyOn(t)/S.settings.studyTarget,sc.ps/25)+'<ul class="leg"><li><i class="d1"></i>Tugas<b>'+sc.pt+'/25</b></li><li><i class="d2"></i>Belajar<b>'+studyOn(t)+' mnt</b></li><li><i class="d3"></i>Tidur<b>'+(sl?sc.ps+'/25':'belum')+'</b></li><li><i class="d4"></i>Nabung<b>'+(S.savings[t]?'sudah':'belum')+'</b></li></ul></section>'+
   '<section class="card bstreak">'+sparkle('s1')+'<div><span class="muted small">Streak</span><b>'+st+' hari</b></div>'+sparkle('s2')+'</section>'+
-  '<section class="card blevel"><div><span class="muted small">Level '+lv+'</span><b>'+esc(TITLES[Math.min(lv-1,TITLES.length-1)])+'</b></div><div class="xpw"><div class="xpbar"><i style="width:'+(inLv/2)+'%"></i></div><span class="muted small">'+inLv+'/200 XP</span></div></section></div></div>';
+  '<section class="card blevel"><div><span class="muted small">Level '+lv+' dari '+MAXLV+'</span><b>'+esc(TITLES[lv-1])+'</b><a class="lvlink" href="#ladder" data-act="levels">'+(showLevels?'Tutup daftar level':'Lihat semua level')+'</a></div><div class="xpw"><div class="xpbar"><i style="width:'+(inLv/XPLV*100)+'%"></i></div><span class="muted small">'+(lv>=MAXLV?'Level maksimal':inLv+'/'+XPLV+' XP')+'</span></div></section></div></div>'+(showLevels?levelLadder():'');
 }
 const find=(arr,id)=>arr.find(x=>x.id===id);
 document.addEventListener('click',e=>{
@@ -509,13 +520,16 @@ document.addEventListener('click',e=>{
  else if(a==='sub'){const s=find(S.tasks,id).subs[i];s.d=!s.d;s.dAt=s.d?t:null}
  else if(a==='sub-del'){find(S.tasks,id).subs.splice(i,1)}
  else if(a==='road'){const r=S.roadmap[i];r.d=!r.d;gain(r.d?10:-10,'Materi trading')}
- else if(a==='warn-ok'){warnMsg='';renderHeader();return}
+ else if(a==='warn-ok'){warnMsg='';rhBlur();return}
+ else if(a==='away-ok'){away=null;rhBlur();toast('Oke, lanjut fokus');return}
+ else if(a==='away-kabur'){const sec=away?away.sec:0;away=null;ensure();S.satpam.kabur[t]=(S.satpam.kabur[t]||0)+1;if(sec>60&&P.mode==='fokus'&&P.end){P.end=null;P.left=P.len*60;warnMsg='Sesi fokus gagal karena kamu keluar '+awayTxt(sec)+'. Menitnya tidak dicatat. Mulai lagi ya.'}else warnMsg='Tercatat kabur '+awayTxt(sec)+'. Kembali fokus! Lebih dari 1 menit, sesi dianggap gagal.';const ae=document.activeElement;if(ae&&ae.blur)ae.blur()}
  else if(a==='notice-ok'){S.satpam.notice=[]}
  else if(a==='pay-fine'){const fin=S.satpam.fines.filter(x=>!x.paid),amt=fin.reduce((a,b)=>a+b.amt,0);if(!S.goals.length)S.goals.push({id:uid(),name:'Dana denda',target:100000,saved:0});const g=S.goals[0];g.saved+=amt;S.savings[t]=(S.savings[t]||0)+amt;S.tx.push({id:uid(),date:t,type:'nabung',cat:'Tabungan',amt,note:'Bayar denda satpam'});fin.forEach(x=>x.paid=true);toast('Denda '+rp(amt)+' masuk ke '+g.name)}
  else if(a==='qamt'){const f=b.closest('form');if(f)f.elements.amt.value=b.dataset.v;return}
  else if(a==='local'){lsSet('fd-local','1');rhBlur();return}
  else if(a==='relogin'){lsSet('fd-local',null);authState.sent=false;rhBlur();window.scrollTo(0,0);return}
  else if(a==='logout'){sb.auth.signOut().then(()=>{remote=null;authState.user=null;lsSet('fd-local',null);render()});return}
+ else if(a==='levels'){e.preventDefault();showLevels=!showLevels;render();if(showLevels){const el=document.getElementById('ladder');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}return}
  else if(a==='road-del'){snap();S.roadmap.splice(i,1);toast('Materi dihapus',1)}
  else if(a==='trade-del'){snap();S.trades=S.trades.filter(x=>x.id!==id);toast('Trade dihapus',1)}
  else if(a==='tx-del'){snap();S.tx=S.tx.filter(x=>x.id!==id);toast('Transaksi dihapus',1)}
@@ -549,7 +563,7 @@ document.addEventListener('submit',e=>{
  else if(k==='sleep'){const ent={id:uid(),date:t,bed:v.bed,wake:v.wake};S.sleep=S.sleep.filter(x=>x.date!==t);S.sleep.push(ent);const good=sleepDur(ent)>=420&&onTime(ent);if(good)gain(15,'Tidur ideal');else if(onTime(ent))gain(3,'Tidur tercatat');else penalize(10,'Tidur telat')}
  else if(k==='sched'){S.schedule[schedDay]=S.schedule[schedDay]||[];S.schedule[schedDay].push({time:v.time,act:v.act.trim()});toast('Kegiatan ditambahkan')}
  else if(k==='review'){const had=!!S.review[t];S.review[t]=v.txt.trim();if(!had&&S.review[t])gain(5,'Review malam');else toast('Review disimpan')}
- else if(k==='settings'){S.settings={studyTarget:Math.max(15,+v.st||120),bedTime:v.bt||'23:00',weekLimit:Math.max(0,+v.wl||0),denda:v.denda==='on'};toast('Pengaturan disimpan')}
+ else if(k==='settings'){S.settings={studyTarget:Math.max(15,+v.st||120),bedTime:v.bt||'23:00',weekLimit:Math.max(0,+v.wl||0),denda:v.denda==='on',guard:v.guard==='on'};toast('Pengaturan disimpan')}
  save();render();
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
