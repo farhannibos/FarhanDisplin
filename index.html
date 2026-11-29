@@ -147,6 +147,18 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 summary::-webkit-details-marker{display:none}
 details[open]>summary{color:var(--muted)}
 @media(max-width:600px){.lvl{width:100%;justify-content:space-between}.xpbar{width:100%}.lvl>div:first-child{flex:1}.big{font-size:76px}}
+.loginf{flex:1;display:grid;gap:8px}.loginf .row{gap:8px}
+header .wrap{position:relative}
+.brandrow{padding-right:48px}
+.acctw{position:absolute;top:-8px;right:max(14px,env(safe-area-inset-right))}
+.acct{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:15px;font-weight:800}
+.acct[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.acctm{position:absolute;right:0;top:44px;z-index:40;width:min(260px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:2px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:auSwap .2s cubic-bezier(.22,1,.36,1) both}
+.acctm b{font-size:14px;overflow-wrap:anywhere;margin-bottom:10px}
+.acct svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acct-in{width:100%}
+.acct-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;color:var(--danger)!important}
+.acct-out svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fld{display:grid;gap:5px}.lb{font-size:13px;color:var(--muted)}
 .seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
 .seg label{flex:1;display:block;color:inherit;font-size:15px}
@@ -175,10 +187,52 @@ button.q{min-height:34px;padding:4px 14px;font-size:14px;font-weight:500;backgro
 .switch input:checked+i::after{transform:translateX(20px)}
 .switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+body.auth-wait>header,body.auth-wait>nav,body.auth-wait>main{visibility:hidden}
+body.auth-on>header,body.auth-on>nav,body.auth-on>main{display:none}body.auth-on{padding-bottom:0}
+#auth{--aub:light-dark(#e5e7eb,#262626);--aush:light-dark(#bef264,#3f6212);--grid:light-dark(#e5e7eb,rgba(255,255,255,.08));position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:calc(40px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom))}
+#auth[hidden]{display:none}
+.au-grid{position:fixed;inset:0;z-index:-1;opacity:.6;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.au-wrap{width:100%;max-width:420px;padding:0 20px}
+.au-card{background:var(--surface);border:1px solid var(--aub);border-radius:6px;box-shadow:8px 8px 0 0 var(--aush)}
+.au-head{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 28px 24px;border-bottom:1px solid var(--aub);text-align:center}
+.au-logo{border-radius:12px;display:block}
+.au-head h1{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:0}
+.au-head p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.au-form{padding:26px 28px 28px;display:grid;gap:18px}
+.au-f{display:grid;gap:7px}
+.au-f label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#auth input{border-radius:6px;background:var(--surface2);border:1px solid var(--aub)}
+#auth input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+#auth input[aria-invalid=true]{border-color:var(--danger)}
+.au-lrow{display:flex;align-items:center;justify-content:space-between}
+.au-pw{position:relative}.au-pw input{padding-right:52px}
+.au-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;padding:0;border-radius:6px;background:transparent;border:0;color:var(--muted);display:grid;place-items:center}
+.au-eye:hover{color:var(--text)}
+#auth svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.au-err{margin:0;font-size:12px;color:var(--danger)}
+.au-alert,.au-info{display:flex;gap:8px;align-items:center;border-radius:6px;padding:10px 12px;font-size:13px;animation:auSwap .25s cubic-bezier(.22,1,.36,1) both}
+.au-alert{border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);background:var(--dangerbg);color:var(--danger)}
+.au-info{border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accentbg);color:var(--text)}
+.au-submit{width:100%;min-height:50px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.au-submit:disabled{opacity:.7;cursor:default}
+.au-arrow{transition:transform .15s ease-out}.au-submit:hover .au-arrow{transform:translateX(2px)}
+.au-spin{animation:auRot .8s linear infinite}
+.au-foot{border-top:1px solid var(--aub);padding:16px 28px;text-align:center;font-size:13px;color:var(--muted)}
+.au-link{background:none;border:0;padding:0;min-height:0;border-radius:2px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.au-link:hover{color:var(--text)}
+.au-link.strong{font-size:13px;letter-spacing:0;text-transform:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.au-note{margin:20px 0 0;display:flex;flex-direction:column;gap:8px;justify-content:center;align-items:center;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.au-note span[aria-hidden]{color:var(--aub)}
+.enter{animation:auIn .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--d,0) * 60ms)}
+@keyframes auIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes auSwap{from{opacity:0;transform:translateY(4px)}}
+@keyframes auRot{to{transform:rotate(360deg)}}
+@media(max-width:380px){.au-form,.au-head{padding-left:20px;padding-right:20px}.au-card{box-shadow:6px 6px 0 0 var(--aush)}}
+</style></head><body class="auth-wait">
+<div id="auth" hidden></div>
 <header><div class="wrap">
  <div class="top">
-  <div><p class="brand"><img src="/icon/icon-180.png" alt="" width="20" height="20">Farhan Disiplin</p><p id="greet"></p><h1 id="ptitle">Hari ini</h1></div>
+  <div><div class="brandrow"><p class="brand"><img src="/icon/icon-180.png" alt="" width="20" height="20">Farhan Disiplin</p><div class="acctw" id="acctw"></div></div><p id="greet"></p><h1 id="ptitle">Hari ini</h1></div>
   <div class="lvl" id="lvl"></div>
  </div>
  <div id="banners"></div>
@@ -188,7 +242,19 @@ button.q{min-height:34px;padding:4px 14px;font-size:14px;font-weight:500;backgro
 <div id="toast" aria-live="polite"></div>
 <script>
 {
-const CFG=window.FD_CONFIG||{};let sb=null;const authState={user:null,sent:false,err:''};
+const CFG=window.FD_CONFIG||{};let sb=null;const authState={user:null,sent:false,err:'',email:''};
+let acctOpen=false;
+function renderAcct(){
+ const w=document.getElementById('acctw');if(!w)return;
+ const u=authState.user;
+ if(!u){
+  if(!sb){w.innerHTML='';return}
+  w.innerHTML='<button type="button" class="acct" data-act="acct" aria-label="Akun" aria-haspopup="true" aria-expanded="'+acctOpen+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>'+(acctOpen?'<div class="acctm"><b>Belum masuk</b><span class="muted small" style="margin-bottom:12px">Data hanya tersimpan di perangkat ini. Masuk supaya tersinkron dan aman.</span><button type="button" class="acct-in" data-act="relogin">Masuk atau buat akun</button></div>':'');
+  return}
+ const em=u.email||'',ini=(em[0]||'?').toUpperCase();
+ w.innerHTML='<button type="button" class="acct" data-act="acct" aria-label="Akun" aria-haspopup="true" aria-expanded="'+acctOpen+'">'+esc(ini)+'</button>'+(acctOpen?'<div class="acctm"><span class="muted small">Masuk sebagai</span><b>'+esc(em)+'</b><button type="button" class="g acct-out" data-act="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button></div>':'');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&acctOpen){acctOpen=false;renderAcct();const b=document.querySelector('.acct');if(b)b.focus()}});
 const rhBlur=()=>{const a=document.activeElement;if(a&&a.blur)a.blur();renderHeader()};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -282,6 +348,7 @@ function score(){
  return {total:pt+pb+ps+pk,pt,pb,ps,pk};
 }
 function renderHeader(){
+ renderAcct();
  const lv=level(),inLv=lvProg(),st=streak();
  document.getElementById('lvl').innerHTML=
   '<div><div class="k">Level '+lv+' dari '+MAXLV+'</div><div class="v">'+esc(TITLES[lv-1])+'</div><div class="xpbar"><i style="width:'+(inLv/XPLV*100)+'%"></i></div></div>'+
@@ -451,7 +518,7 @@ const keyNow=()=>T();
 const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 const swapCell=ch=>{const c=ch===' '?'&nbsp;':esc(ch);return '<span class="sl"><span>'+c+'</span><span>'+c+'</span></span>'};
 function swapify(root){
- (root||document).querySelectorAll('button:not(.x):not(.chk):not(.q):not([data-sw])').forEach(b=>{
+ (root||document).querySelectorAll('button:not(.x):not(.chk):not(.q):not(.acct):not(.au-link):not(.au-eye):not(.au-submit):not([data-sw])').forEach(b=>{
   if(b.closest('.days')||b.children.length)return;
   const txt=b.textContent.trim();if(!txt)return;
   b.dataset.sw='1';b.setAttribute('aria-label',txt);
@@ -511,6 +578,7 @@ function bento(t,sc,sl,next){
 }
 const find=(arr,id)=>arr.find(x=>x.id===id);
 document.addEventListener('click',e=>{
+ if(acctOpen&&!e.target.closest('.acctw')){acctOpen=false;renderAcct()}
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id,i=+b.dataset.i,t=T();
  if(a==='undo'){if(undoBuf){S=JSON.parse(undoBuf);undoBuf=null;save();render();toast('Dibatalkan')}return}
@@ -526,9 +594,13 @@ document.addEventListener('click',e=>{
  else if(a==='notice-ok'){S.satpam.notice=[]}
  else if(a==='pay-fine'){const fin=S.satpam.fines.filter(x=>!x.paid),amt=fin.reduce((a,b)=>a+b.amt,0);if(!S.goals.length)S.goals.push({id:uid(),name:'Dana denda',target:100000,saved:0});const g=S.goals[0];g.saved+=amt;S.savings[t]=(S.savings[t]||0)+amt;S.tx.push({id:uid(),date:t,type:'nabung',cat:'Tabungan',amt,note:'Bayar denda satpam'});fin.forEach(x=>x.paid=true);toast('Denda '+rp(amt)+' masuk ke '+g.name)}
  else if(a==='qamt'){const f=b.closest('form');if(f)f.elements.amt.value=b.dataset.v;return}
- else if(a==='local'){lsSet('fd-local','1');rhBlur();return}
- else if(a==='relogin'){lsSet('fd-local',null);authState.sent=false;rhBlur();window.scrollTo(0,0);return}
- else if(a==='logout'){sb.auth.signOut().then(()=>{remote=null;authState.user=null;lsSet('fd-local',null);render()});return}
+ else if(a==='local'){lsSet('fd-local','1');showAuth(false);render();return}
+ else if(a==='au-eye'){const i=document.getElementById('au-pw');if(i){const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');b.innerHTML=show?IC.eyeOff:IC.eye}return}
+ else if(a==='au-mode'){const pw=document.getElementById('au-pw'),em=document.getElementById('au-email');if(em)authState.email=em.value.trim();authPw=pw?pw.value:'';authMode=b.dataset.m;authErr={};authInfo='';renderAuth();return}
+ else if(a==='au-forgot'){const em=document.getElementById('au-email');if(em)authState.email=em.value.trim();authMode='forgot';authErr={};authInfo='';renderAuth();return}
+ else if(a==='relogin'){acctOpen=false;renderAcct();lsSet('fd-local',null);authMode='in';authErr={};authInfo='';showAuth(true);window.scrollTo(0,0);return}
+ else if(a==='acct'){acctOpen=!acctOpen;renderAcct();if(acctOpen){const k=document.querySelector('.acctm button');if(k)k.focus()}return}
+ else if(a==='logout'){acctOpen=false;renderAcct();sb.auth.signOut().then(()=>{remote=null;authState.user=null;renderAcct();lsSet('fd-local',null);authMode='in';authPw='';showAuth(true);window.scrollTo(0,0)});return}
  else if(a==='levels'){e.preventDefault();showLevels=!showLevels;render();if(showLevels){const el=document.getElementById('ladder');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}return}
  else if(a==='road-del'){snap();S.roadmap.splice(i,1);toast('Materi dihapus',1)}
  else if(a==='trade-del'){snap();S.trades=S.trades.filter(x=>x.id!==id);toast('Trade dihapus',1)}
@@ -553,7 +625,15 @@ document.addEventListener('submit',e=>{
  const v=Object.fromEntries(new FormData(f)),k=f.dataset.form,t=T();
  if(k==='task'){if(!v.title.trim())return;S.tasks.push({id:uid(),title:v.title.trim(),course:'',due:v.due,prio:'',done:false,subs:[]});toast('Tugas ditambahkan')}
  else if(k==='sub'){find(S.tasks,f.dataset.id).subs.push({t:v.t.trim(),d:false})}
- else if(k==='login'){const email=String(v.email||'').trim();if(!email||!sb)return;sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/'}}).then(({error})=>{if(error)authState.err=error.message;else{authState.sent=true;authState.err=''}rhBlur()});return}
+ else if(k==='auth'){authSubmit(f);return}
+ else if(k==='login'){if(!sb)return;const email=String(v.email||'').trim(),pw=String(v.pw||'');authState.email=email;
+  if(!email||pw.length<6){authState.err='Isi email dan password minimal 6 karakter.';rhBlur();return}
+  const mode=(e.submitter&&e.submitter.dataset.mode)||'in';authState.err='';
+  (mode==='up'?sb.auth.signUp({email,password:pw}):sb.auth.signInWithPassword({email,password:pw})).then(({data,error})=>{
+   if(error){authState.err=mode==='in'&&/invalid/i.test(error.message)?'Email atau password salah. Belum punya akun? Ketuk Daftar.':/already/i.test(error.message)?'Email ini sudah terdaftar. Ketuk Masuk.':error.message;rhBlur();return}
+   if(data&&data.session&&data.user)connect(data.user);
+   else{authState.err='Akun dibuat, tapi perlu konfirmasi email. Matikan "Confirm email" di Supabase supaya bisa langsung masuk.';rhBlur()}
+  });return}
  else if(k==='road-add'){const x=v.t.trim();if(!x)return;S.roadmap.push({t:x,d:false});toast('Materi ditambahkan')}
  else if(k==='studyman'){const m=+v.min;if(!(m>0))return;S.study[t]=S.study[t]||{};S.study[t][v.topic]=(S.study[t][v.topic]||0)+m;gain(Math.min(15,Math.round(m/2)),'Belajar '+m+' menit')}
  else if(k==='trade'){S.trades.push({id:uid(),date:t,pair:v.pair.trim().toUpperCase(),r:(v.res==='loss'?-1:1)*Math.abs(+v.r),emo:v.emo,lesson:v.lesson.trim()});gain(5,'Jurnal trading')}
@@ -569,11 +649,6 @@ document.addEventListener('submit',e=>{
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 processPenalties();render();
 setInterval(()=>{processPenalties();if(keyNow()!==lastKey)render();else renderHeader()},30000);
-function authBanner(){
- if(!sb||authState.user||lsGet('fd-local'))return '';
- if(authState.sent)return '<div class="banner sample"><span>Link masuk sudah dikirim. Buka email kamu dan ketuk link-nya di perangkat ini.</span></div>';
- return '<div class="banner sample"><form data-form="login" class="row" style="flex:1"><span style="flex-basis:100%">Masuk supaya data tersinkron di HP dan laptop.</span><input type="email" name="email" required placeholder="email@kamu.com" autocomplete="email" aria-label="Email" style="flex:1;min-width:180px"><button>Kirim link masuk</button><button type="button" class="g" data-act="local">Nanti saja</button>'+(authState.err?'<span class="small" style="color:var(--red);flex-basis:100%">'+esc(authState.err)+'</span>':'')+'</form></div>';
-}
 function accountRow(){
  if(!sb)return '';
  return '<div class="setlist" style="padding-bottom:14px"><div class="srow"><span>'+(authState.user?'Masuk sebagai '+esc(authState.user.email||''):'Belum masuk, data hanya di perangkat ini')+'</span>'+(authState.user?'<button type="button" class="g" data-act="logout">Keluar</button>':'<button type="button" class="g" data-act="relogin">Masuk</button>')+'</div></div>';
@@ -585,16 +660,81 @@ async function connect(user){
  if(data&&data.state&&data.state.v){S=data.state;lsSet('disiplinhub',JSON.stringify(S));processPenalties()}
  remote={set:o=>sb.from('states').upsert({user_id:user.id,state:JSON.parse(o.state),updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error})};
  if(!data)save();
- render();
+ const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
+ showAuth(false);render();renderAcct();
+}
+function authBanner(){return ''}
+let authMode='in',authErr={},authPending=false,authInfo='',authPw='',authAnimate=true;
+const IC={
+ eye:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+ eyeOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" aria-hidden="true" class="au-arrow"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+ load:'<svg viewBox="0 0 24 24" aria-hidden="true" class="au-spin"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>'};
+const AUTXT={
+ in:{h:'Selamat datang',p:'Masuk ke Farhan Disiplin untuk melanjutkan.',b:'Masuk',bp:'Masuk…',f:'Belum punya akun?',fl:'Buat akun',fm:'up'},
+ up:{h:'Buat akun',p:'Satu akun untuk HP dan laptop kamu.',b:'Daftar',bp:'Mendaftar…',f:'Sudah punya akun?',fl:'Masuk',fm:'in'},
+ forgot:{h:'Lupa password',p:'Kami kirim link untuk membuat password baru.',b:'Kirim link reset',bp:'Mengirim…',f:'Ingat password?',fl:'Masuk',fm:'in'},
+ reset:{h:'Password baru',p:'Buat password baru untuk akunmu.',b:'Simpan password',bp:'Menyimpan…'}};
+function showAuth(on){
+ document.body.classList.toggle('auth-on',on);
+ const el=document.getElementById('auth');el.hidden=!on;
+ if(on){authAnimate=true;renderAuth();authAnimate=false}else el.innerHTML='';
+}
+function renderAuth(){
+ const el=document.getElementById('auth'),m=authMode,x=AUTXT[m],an=authAnimate?' enter':'',st=i=>' style="--d:'+i+'"';
+ const showEmail=m!=='reset',showPw=m!=='forgot';
+ const fe=(id,msg)=>msg?'<p class="au-err" id="'+id+'">'+esc(msg)+'</p>':'';
+ el.innerHTML='<div class="au-grid" aria-hidden="true"></div><div class="au-wrap"><div class="au-card'+an+'">'+
+  '<div class="au-head"><img class="au-logo'+an+'" src="/icon/icon-180.png" width="52" height="52" alt="Farhan Disiplin"><div><h1 class="'+an.trim()+'"'+st(1)+'>'+x.h+'</h1><p class="'+an.trim()+'"'+st(2)+'>'+x.p+'</p></div></div>'+
+  '<form class="au-form'+an+'"'+st(3)+' data-form="auth" novalidate>'+
+  (authErr.form?'<div class="au-alert" role="alert">'+IC.alert+'<span>'+esc(authErr.form)+'</span></div>':'')+
+  (authInfo?'<div class="au-info" role="status">'+esc(authInfo)+'</div>':'')+
+  (showEmail?'<div class="au-f"><label for="au-email">Email</label><input id="au-email" type="email" name="email" inputmode="email" autocomplete="username" placeholder="kamu@email.com" value="'+esc(authState.email||'')+'"'+(authErr.email?' aria-invalid="true" aria-describedby="au-email-err"':'')+'>'+fe('au-email-err',authErr.email)+'</div>':'')+
+  (showPw?'<div class="au-f"><div class="au-lrow"><label for="au-pw">'+(m==='reset'?'Password baru':'Password')+'</label>'+(m==='in'?'<button type="button" class="au-link" data-act="au-forgot">Lupa?</button>':'')+'</div><div class="au-pw"><input id="au-pw" type="password" name="pw" autocomplete="'+(m==='in'?'current-password':'new-password')+'" placeholder="'+(m==='in'?'••••••••':'Minimal 6 karakter')+'"'+(authErr.pw?' aria-invalid="true" aria-describedby="au-pw-err"':'')+'><button type="button" class="au-eye" data-act="au-eye" aria-label="Tampilkan password" aria-pressed="false">'+IC.eye+'</button></div>'+fe('au-pw-err',authErr.pw)+'</div>':'')+
+  '<button type="submit" class="au-submit"'+(authPending?' disabled':'')+'>'+(authPending?IC.load+x.bp:x.b+IC.arrow)+'</button></form>'+
+  (x.f?'<div class="au-foot">'+x.f+' <button type="button" class="au-link strong" data-act="au-mode" data-m="'+x.fm+'">'+x.fl+'</button></div>':'')+
+  '</div><p class="au-note'+an+'"'+st(5)+'><button type="button" class="au-link" data-act="local">Pakai tanpa akun</button><span>Data kamu hanya bisa dibuka olehmu</span></p></div>';
+ const pw=document.getElementById('au-pw');if(pw&&authPw)pw.value=authPw;
+}
+function authSubmit(f){
+ if(!sb||authPending)return;
+ const m=authMode,email=f.elements.email?String(f.elements.email.value).trim():'',pw=f.elements.pw?String(f.elements.pw.value):'';
+ authState.email=email||authState.email;authPw=pw;authErr={};authInfo='';
+ if(m!=='reset'){if(!email)authErr.email='Masukkan email kamu.';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))authErr.email='Format email belum benar.'}
+ if(m!=='forgot'){if(!pw)authErr.pw='Masukkan password.';else if(m!=='in'&&pw.length<6)authErr.pw='Password minimal 6 karakter.'}
+ if(Object.keys(authErr).length){renderAuth();const first=document.querySelector('#auth [aria-invalid=true]');if(first)first.focus();return}
+ authPending=true;renderAuth();
+ const done=()=>{authPending=false;renderAuth()};
+ let p;
+ if(m==='in')p=sb.auth.signInWithPassword({email,password:pw});
+ else if(m==='up')p=sb.auth.signUp({email,password:pw});
+ else if(m==='forgot')p=sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
+ else p=sb.auth.updateUser({password:pw});
+ p.then(({data,error})=>{
+  if(error){const msg=error.message||'';
+   authErr.form=/invalid/i.test(msg)&&m==='in'?'Email dan password tidak cocok.':/already/i.test(msg)?'Email ini sudah terdaftar. Silakan masuk.':/confirm/i.test(msg)?'Email belum dikonfirmasi. Cek email kamu dulu.':/rate|security purposes/i.test(msg)?'Terlalu sering mencoba. Tunggu sebentar lalu coba lagi.':msg;
+   return done()}
+  if(m==='forgot'){authInfo='Link reset sudah dikirim ke '+email+'. Buka email itu di perangkat ini.';return done()}
+  if(m==='reset'){authPending=false;authMode='in';authPw='';toast('Password baru tersimpan');const u=data&&data.user;showAuth(false);if(u)connect(u);return}
+  if(data&&data.session&&data.user){authPending=false;authPw='';connect(data.user);return}
+  authInfo='Akun dibuat. Cek email kamu untuk konfirmasi, lalu masuk.';authMode='in';done();
+ }).catch(e=>{authErr.form='Tidak bisa terhubung. Cek internet kamu lalu coba lagi.';done()});
 }
 async function initSupabase(){
- if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase)return;
+ if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){document.body.classList.remove('auth-wait');return}
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+ sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==='PASSWORD_RECOVERY'){authMode='reset';authErr={};authInfo='';showAuth(true);return}
+  if(s&&s.user&&authMode!=='reset'&&(!authState.user||authState.user.id!==s.user.id))connect(s.user);
+ });
  const {data:{session}}=await sb.auth.getSession();
- if(session&&session.user)await connect(session.user);
- sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&(!authState.user||authState.user.id!==s.user.id))connect(s.user)});
+ document.body.classList.remove('auth-wait');
+ if(session&&session.user){if(authMode!=='reset')await connect(session.user)}
+ else if(!lsGet('fd-local'))showAuth(true);
  renderHeader();
 }
+setTimeout(()=>document.body.classList.remove('auth-wait'),5000);
 initSupabase().catch(e=>console.error(e));
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }

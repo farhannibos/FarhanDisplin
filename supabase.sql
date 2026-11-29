@@ -25,3 +25,7 @@ create policy "ubah punya sendiri" on public.states
 drop policy if exists "hapus punya sendiri" on public.states;
 create policy "hapus punya sendiri" on public.states
   for delete using (auth.uid() = user_id);
+
+-- Pastikan pengguna yang sudah login boleh mengakses tabel ini lewat aplikasi
+-- (RLS di atas tetap membatasi ke data milik sendiri).
+grant select, insert, update, delete on public.states to authenticated;
