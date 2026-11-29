@@ -406,7 +406,7 @@ function vDash(){
   '<div class="card"><h3>Review malam</h3><form data-form="review"><textarea name="txt" aria-label="Review malam" placeholder="Hari ini aku belajar apa? Besok mau memperbaiki apa?">'+esc(S.review[t]||'')+'</textarea><button style="margin-top:10px">Simpan</button></form></div>'+
   reportCard()+
   '</div>'+
-  '<details class="card" style="margin-top:16px"><summary>Atur target</summary><form class="setlist" data-form="settings" style="padding-bottom:14px"><label class="srow"><span>Target belajar per hari</span><span class="ig sm"><input type="number" inputmode="numeric" name="st" min="15" step="5" value="'+S.settings.studyTarget+'"><span>menit</span></span></label><label class="srow"><span>Jam tidur</span><input class="sm" type="time" name="bt" value="'+esc(S.settings.bedTime)+'"></label><label class="srow"><span>Batas jajan per minggu</span><span class="ig sm"><span>Rp</span><input type="number" inputmode="numeric" name="wl" min="0" step="1000" value="'+S.settings.weekLimit+'" style="width:96px"></span></label><label class="srow"><span>Satpam bertanya kalau aku keluar saat fokus</span><span class="switch"><input type="checkbox" role="switch" name="guard"'+(S.settings.guard!==false?' checked':'')+'><i></i></span></label><label class="srow"><span>Denda Rp5.000 ke tabungan kalau skor di bawah 50</span><span class="switch"><input type="checkbox" role="switch" name="denda"'+(S.settings.denda?' checked':'')+'><i></i></span></label><button style="width:100%;margin-top:6px">Simpan</button></form>'+accountRow()+'</details>';
+  '<details class="card" style="margin-top:16px"><summary>Atur target</summary><form class="setlist" data-form="settings" style="padding-bottom:14px"><label class="srow"><span>Target belajar per hari</span><span class="ig sm"><input type="number" inputmode="numeric" name="st" min="15" step="5" value="'+S.settings.studyTarget+'"><span>menit</span></span></label><label class="srow"><span>Jam tidur</span><input class="sm" type="time" name="bt" value="'+esc(S.settings.bedTime)+'"></label><label class="srow"><span>Batas jajan per minggu</span><span class="ig sm"><span>Rp</span><input type="number" inputmode="numeric" name="wl" min="0" step="1000" value="'+S.settings.weekLimit+'" style="width:96px"></span></label><label class="srow"><span>Satpam bertanya kalau aku keluar saat fokus</span><span class="switch"><input type="checkbox" role="switch" name="guard"'+(S.settings.guard!==false?' checked':'')+'><i></i></span></label><label class="srow"><span>Denda Rp5.000 ke tabungan kalau skor di bawah 50</span><span class="switch"><input type="checkbox" role="switch" name="denda"'+(S.settings.denda?' checked':'')+'><i></i></span></label><button style="width:100%;margin-top:6px">Simpan</button></form>'+accountRow()+'</details>'+notifCard();
 }
 function avgSleep(){const t=T(),e=S.sleep.filter(x=>diffDays(t,x.date)>=0&&diffDays(t,x.date)<7);if(!e.length)return '–';const m=e.reduce((a,b)=>a+sleepDur(b),0)/e.length;return Math.floor(m/60)+' jam '+pad(Math.round(m%60))+' menit'}
 function vTasks(){
@@ -438,7 +438,7 @@ function tick(){
 }
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.4)}catch(e){}}
 function finishPomo(){
- P.end=null;beep();
+ P.end=null;beep();if(!document.hidden)pomoPush(null);
  if(P.mode==='fokus'){const t=T();ensure();S.satpam.sessions[t]=(S.satpam.sessions[t]||0)+1;S.study[t]=S.study[t]||{};S.study[t][P.topic]=(S.study[t][P.topic]||0)+P.len;gain(15,'Sesi fokus '+P.len+' menit');save();P.mode='istirahat';P.left=(P.len===25?5:10)*60;if(cur()==='belajar'||cur()==='dashboard')render()}
  else{P.mode='fokus';P.left=P.len*60;toast('Istirahat selesai. Siap fokus lagi?')}
 }
@@ -519,7 +519,7 @@ const keyNow=()=>T();
 const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 const swapCell=ch=>{const c=ch===' '?'&nbsp;':esc(ch);return '<span class="sl"><span>'+c+'</span><span>'+c+'</span></span>'};
 function swapify(root){
- (root||document).querySelectorAll('button:not(.x):not(.chk):not(.q):not(.acct):not(.au-link):not(.au-eye):not(.au-submit):not([data-sw])').forEach(b=>{
+ (root||document).querySelectorAll('button:not(.x):not(.chk):not(.q):not(.acct):not(.np-on):not(.np-btn):not(.au-link):not(.au-eye):not(.au-submit):not([data-sw])').forEach(b=>{
   if(b.closest('.days')||b.children.length)return;
   const txt=b.textContent.trim();if(!txt)return;
   b.dataset.sw='1';b.setAttribute('aria-label',txt);
@@ -585,6 +585,66 @@ function habitCard(hb){
   (hl.length<8?'<form data-form="hab-add" style="margin-top:10px"><div class="dep"><input name="name" maxlength="60" placeholder="Misal: Baca buku 10 menit" aria-label="Kebiasaan baru"><button class="g">Tambah</button></div></form>':'<p class="muted small">Maksimal 8 kebiasaan supaya tetap fokus.</p>')+'<p class="muted small" style="margin:10px 0 0">Ketuk nama untuk mengubahnya. Tiap kebiasaan yang dicentang +5 XP.</p></div>';
  return '<div class="card">'+head+(hl.length?'<ul class="list">'+hl.map(h=>{const k=h.id,on=!!hb[k];return '<li><button class="chk'+(on?' on':'')+'" data-act="habit" data-k="'+esc(k)+'" aria-pressed="'+on+'" aria-label="'+esc(h.name)+'">'+(on?'✓':'')+'</button><span class="grow'+(on?' muted':'')+'">'+esc(h.name)+'</span></li>'}).join('')+'</ul>':'<p class="muted">Belum ada kebiasaan. Ketuk Atur untuk menambah.</p>')+'</div>';
 }
+const NOTIF_GROUPS=[['fokus','Sesi fokus','Saat 25 menit fokus atau istirahat selesai'],['tugas','Deadline tugas','H-1 jam 19.00 dan hari H jam 07.00'],['jadwal','Jadwal','5 menit sebelum setiap kegiatan'],['tidur','Jam tidur','30 menit sebelum dan tepat di jam tidur'],['uang','Nabung','Jam 20.00 kalau hari itu belum nabung'],['satpam','Laporan satpam','Skor jam 21.00 dan pelanggaran pagi']];
+let pushState='unknown';
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const nOn=k=>!(S.settings.notif&&S.settings.notif[k]===false);
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function refreshPush(){
+ try{
+  if(!sb||!authState.user){pushState='nologin';return}
+  if(!pushOK()){pushState=isIOS()&&!isStandalone()?'needinstall':'unsupported';return}
+  if(Notification.permission==='denied'){pushState='denied';return}
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  pushState=sub?'on':'off';
+ }catch(e){pushState='unsupported'}
+}
+async function enablePush(){
+ if(!CFG.vapidPublicKey){toast('Kunci VAPID belum diisi di config.js');return}
+ try{
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushState=perm==='denied'?'denied':'off';render();return}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapidPublicKey)});
+  const j=sub.toJSON();
+  const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:authState.user.id,subscription:j,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'Asia/Jakarta'});
+  if(error){toast('Gagal mendaftarkan notifikasi: '+error.message);return}
+  pushState='on';toast('Notifikasi aktif');render();
+ }catch(e){toast('Notifikasi gagal dinyalakan: '+(e&&e.message||e))}
+}
+async function disablePush(){
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}
+ pushState='off';toast('Notifikasi dimatikan di perangkat ini');render();
+}
+async function testPush(){
+ if(!sb||!authState.user)return;
+ const {error}=await sb.from('push_timers').insert({user_id:authState.user.id,fire_at:new Date().toISOString(),kind:'tes',title:'Tes notifikasi Farhan Disiplin',body:'Kalau ini muncul, notifikasi sudah jalan.',tag:'tes'});
+ toast(error?'Gagal mengirim tes: '+error.message:'Tes dikirim. Tunggu maksimal 1 menit, boleh kunci layar.');
+}
+async function pomoPush(end,mode){
+ if(pushState!=='on'||!sb||!authState.user)return;
+ try{
+  const uid=authState.user.id;
+  await sb.from('push_timers').delete().eq('user_id',uid).eq('sent',false).in('kind',['fokus','istirahat']);
+  if(!end||!nOn('fokus'))return;
+  await sb.from('push_timers').insert({user_id:uid,fire_at:new Date(end).toISOString(),kind:mode,title:mode==='fokus'?'Sesi fokus selesai':'Istirahat selesai',body:mode==='fokus'?'Istirahat 5 menit dulu, regangkan badan.':'Siap lanjut fokus lagi?',tag:'pomodoro'});
+ }catch(e){console.error(e)}
+}
+function notifCard(){
+ if(!sb)return '';
+ const st=pushState;let body='';
+ if(st==='nologin')body='<p class="muted">Masuk dulu ke akunmu untuk memakai notifikasi.</p>';
+ else if(st==='needinstall')body='<p class="muted">Di iPhone, notifikasi hanya jalan dari aplikasi di layar utama. Buka web ini di Safari, ketuk <b>Bagikan</b>, pilih <b>Tambahkan ke Layar Utama</b>, lalu buka dari ikon FD.</p>';
+ else if(st==='unsupported')body='<p class="muted">Browser ini belum mendukung notifikasi. Di iPhone butuh iOS 16.4 ke atas.</p>';
+ else if(st==='denied')body='<p class="muted">Izin notifikasi ditolak. Buka <b>Pengaturan → Notifikasi → Farhan Disiplin</b> (di laptop: pengaturan situs di browser), izinkan, lalu buka web ini lagi.</p>';
+ else if(st==='off'||st==='unknown')body='<p class="muted" style="margin:0 0 12px">Dapat pengingat walaupun web ditutup atau layar terkunci.</p><button type="button" class="np-on" data-act="push-on" style="width:100%">Nyalakan notifikasi</button>';
+ else body='<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="tag sky">Aktif di perangkat ini</span><span class="row"><button type="button" class="g np-btn" data-act="push-test">Kirim tes</button><button type="button" class="x" data-act="push-off">Matikan</button></span></div><div class="setlist">'+NOTIF_GROUPS.map(([k,l,d])=>'<label class="srow"><span><span style="display:block">'+l+'</span><span class="muted small">'+d+'</span></span><span class="switch"><input type="checkbox" role="switch" name="nt-'+k+'"'+(nOn(k)?' checked':'')+'><i></i></span></label>').join('')+'</div>';
+ return '<details class="card" style="margin-top:12px"'+(st==='on'?'':' open')+'><summary>Notifikasi</summary><div style="padding-bottom:14px">'+body+'</div></details>';
+}
 const find=(arr,id)=>arr.find(x=>x.id===id);
 document.addEventListener('click',e=>{
  if(acctOpen&&!e.target.closest('.acctw')){acctOpen=false;renderAcct()}
@@ -622,12 +682,16 @@ document.addEventListener('click',e=>{
  else if(a==='sched-del'){snap();S.schedule[schedDay].splice(i,1);toast('Kegiatan dihapus',1)}
  else if(a==='sched-copy'){snap();for(let d=1;d<=5;d++)if(d!==schedDay)S.schedule[d]=S.schedule[schedDay].map(x=>({...x}));toast('Jadwal disalin ke Senin–Jumat',1)}
  else if(a==='clear-sample'){snap();S=emptyState({settings:S.settings,schedule:S.schedule,habitList:S.habitList});toast('Data contoh dihapus. Selamat mulai!',1)}
- else if(a==='pomo-start'){if(P.end){P.left=(P.end-Date.now())/1000;P.end=null}else{P.end=Date.now()+P.left*1000}tick();return}
- else if(a==='pomo-reset'){P.end=null;P.mode='fokus';P.left=P.len*60;tick();return}
+ else if(a==='pomo-start'){if(P.end){P.left=(P.end-Date.now())/1000;P.end=null;pomoPush(null)}else{P.end=Date.now()+P.left*1000;pomoPush(P.end,P.mode)}tick();return}
+ else if(a==='pomo-reset'){P.end=null;P.mode='fokus';P.left=P.len*60;pomoPush(null);tick();return}
+ else if(a==='push-on'){enablePush();return}
+ else if(a==='push-off'){disablePush();return}
+ else if(a==='push-test'){testPush();return}
  else return;
  save();render();
 });
 document.addEventListener('change',e=>{
+ if(e.target.name&&e.target.name.indexOf('nt-')===0){S.settings.notif=S.settings.notif||{};S.settings.notif[e.target.name.slice(3)]=e.target.checked;save();toast(e.target.checked?'Notifikasi dinyalakan':'Notifikasi dimatikan');return}
  if(e.target.classList&&e.target.classList.contains('habin')){const h=S.habitList.find(x=>x.id===e.target.dataset.hid),n=e.target.value.trim();if(h&&n&&n!==h.name){h.name=n;save();toast('Nama kebiasaan disimpan')}else if(h&&!n)e.target.value=h.name;return}
  if(e.target.name==='ptopic'){P.topic=e.target.value;tick()}
  if(e.target.id==='plen'&&!P.end){P.len=+e.target.value;P.mode='fokus';P.left=P.len*60;tick()}
@@ -656,7 +720,7 @@ document.addEventListener('submit',e=>{
  else if(k==='sleep'){const ent={id:uid(),date:t,bed:v.bed,wake:v.wake};S.sleep=S.sleep.filter(x=>x.date!==t);S.sleep.push(ent);const good=sleepDur(ent)>=420&&onTime(ent);if(good)gain(15,'Tidur ideal');else if(onTime(ent))gain(3,'Tidur tercatat');else penalize(10,'Tidur telat')}
  else if(k==='sched'){S.schedule[schedDay]=S.schedule[schedDay]||[];S.schedule[schedDay].push({time:v.time,act:v.act.trim()});toast('Kegiatan ditambahkan')}
  else if(k==='review'){const had=!!S.review[t];S.review[t]=v.txt.trim();if(!had&&S.review[t])gain(5,'Review malam');else toast('Review disimpan')}
- else if(k==='settings'){S.settings={studyTarget:Math.max(15,+v.st||120),bedTime:v.bt||'23:00',weekLimit:Math.max(0,+v.wl||0),denda:v.denda==='on',guard:v.guard==='on'};toast('Pengaturan disimpan')}
+ else if(k==='settings'){S.settings={studyTarget:Math.max(15,+v.st||120),bedTime:v.bt||'23:00',weekLimit:Math.max(0,+v.wl||0),denda:v.denda==='on',guard:v.guard==='on',notif:S.settings.notif};toast('Pengaturan disimpan')}
  save();render();
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
@@ -678,6 +742,7 @@ async function connect(user){
  if(fresh)save();
  const ae=document.activeElement;if(ae&&ae.blur)ae.blur();
  showAuth(false);render();renderAcct();
+ refreshPush().then(render);
 }
 function authBanner(){return ''}
 let authMode='in',authErr={},authPending=false,authInfo='',authPw='',authAnimate=true;
@@ -746,7 +811,7 @@ async function initSupabase(){
  });
  const {data:{session}}=await sb.auth.getSession();
  if(session&&session.user){if(authMode!=='reset')await connect(session.user).catch(e=>console.error(e))}
- else if(!lsGet('fd-local'))showAuth(true);
+ else{pushState='nologin';if(!lsGet('fd-local'))showAuth(true)}
  document.body.classList.remove('auth-wait');
  renderHeader();
 }

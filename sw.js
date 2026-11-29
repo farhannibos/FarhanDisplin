@@ -1,5 +1,5 @@
-// Service worker sederhana: ambil dari jaringan dulu, pakai cache kalau offline.
-const CACHE = "fd-v1";
+// Service worker: cache sederhana + notifikasi push.
+const CACHE = "fd-v2";
 const SHELL = ["/", "/index.html", "/config.js", "/manifest.json", "/icon/icon-180.png", "/icon/icon-192.png", "/icon/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -14,6 +14,7 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Ambil dari jaringan dulu, pakai cache kalau offline.
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
@@ -25,5 +26,35 @@ self.addEventListener("fetch", (e) => {
         return res;
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("/index.html")))
+  );
+});
+
+// Notifikasi dari server (Supabase Edge Function "notify").
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  const title = d.title || "Farhan Disiplin";
+  e.waitUntil(
+    self.registration.showNotification(title, {
+      body: d.body || "",
+      tag: d.tag || undefined,
+      icon: "/icon/icon-192.png",
+      badge: "/icon/icon-192.png",
+      data: { url: d.url || "/" },
+    })
+  );
+});
+
+// Ketuk notifikasi: buka (atau fokus ke) aplikasi.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });
