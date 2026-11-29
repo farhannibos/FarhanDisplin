@@ -2,6 +2,6 @@
 // Anon key memang aman ditaruh di sini selama Row Level Security aktif (lihat supabase.sql).
 // JANGAN pernah menaruh service_role key di file ini.
 window.FD_CONFIG = {
-  supabaseUrl: "",      // contoh: "https://abcd1234.supabase.co"
-  supabaseAnonKey: ""   // anon / publishable key
+    supabaseUrl: "https://qtmyhckqyliuuweaciyl.supabase.co", // contoh: "https://abcd1234.supabase.co"
+    supabaseAnonKey: "sb_publishable_zPSCeGk8RqavdGQy-soP_Q_uodbRMw-" // anon / publishable key
 };
